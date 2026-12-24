@@ -4,176 +4,373 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Secret Santa 2026 🎅</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<title>Secret Santa 2026</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c8102e'/><path d='M16 6v20M6 16h20' stroke='white' stroke-width='3'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  /* Layout: one left-aligned 600px column. State panel on top, participant ledger below, rules last. */
   :root{
-    --night:#0b1f1a; --pine:#0f3b2e; --berry:#c8102e; --berry-dk:#8f0b20;
-    --gold:#f6c453; --gold-lt:#ffe7a3; --snow:#fdf8ee; --muted:#b9cfc5;
+    --bg:#f4f5f2; --surface:#ffffff; --ink:#15191c; --muted:#626a6f; --line:#dde0da;
+    --accent:#c8102e; --accent-ink:#ffffff; --ok:#17694b;
+    --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0f1214; --surface:#171b1e; --ink:#eceeea; --muted:#979fa4; --line:#2a3035;
+      --accent:#ef4558; --accent-ink:#14090b; --ok:#4cc38a; color-scheme:dark;
+    }
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
-  body{
-    font-family:"DM Sans",system-ui,sans-serif;color:var(--snow);
-    background:
-      radial-gradient(1200px 600px at 50% -10%, #1d5a45 0%, transparent 60%),
-      radial-gradient(800px 500px at 100% 100%, #4a0d1a 0%, transparent 60%),
-      linear-gradient(180deg,#0b1f1a,#071411);
-    background-attachment:fixed;
-    min-height:100dvh;overflow-x:hidden;
-  }
-  canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-  #snow{z-index:0} #confetti{z-index:20}
+  body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:600px;margin:0 auto;padding:28px 20px 64px;display:flex;flex-direction:column;gap:40px}
+  [hidden]{display:none!important}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-  /* string lights */
-  .lights{position:fixed;top:0;left:0;right:0;height:46px;z-index:5;display:flex;justify-content:space-around;pointer-events:none}
-  .lights::before{content:"";position:absolute;top:-22px;left:-5%;right:-5%;height:40px;border-bottom:2px solid #24332d;border-radius:50%}
-  .lights i{width:11px;height:17px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;margin-top:15px;animation:tw 1.6s infinite ease-in-out}
-  .lights i:nth-child(4n+1){background:#ff4d5e;color:#ff4d5e}
-  .lights i:nth-child(4n+2){background:var(--gold);color:var(--gold);animation-delay:.4s}
-  .lights i:nth-child(4n+3){background:#4fd68b;color:#4fd68b;animation-delay:.8s}
-  .lights i:nth-child(4n){background:#6ec3ff;color:#6ec3ff;animation-delay:1.2s}
-  .lights i:nth-child(odd){margin-top:22px}
-  @keyframes tw{0%,100%{opacity:.35;box-shadow:none}50%{opacity:1;box-shadow:0 0 14px 3px currentColor}}
+  header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .mark{font:500 13px var(--mono);letter-spacing:.04em;text-transform:uppercase}
+  .mark span{color:var(--muted)}
+  .pill{font:500 12px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 11px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--muted)}
+  .pill.open{color:var(--ok)} .pill.open::before{background:var(--ok)}
 
-  main{position:relative;z-index:10;max-width:560px;margin:0 auto;padding:78px 20px 48px;text-align:center}
-  .eyebrow{letter-spacing:.32em;text-transform:uppercase;font-size:12px;color:var(--gold);font-weight:700}
-  h1{font-family:"Mountains of Christmas",serif;font-size:clamp(52px,15vw,88px);line-height:.95;margin:10px 0 6px;
-     background:linear-gradient(180deg,#fff 20%,var(--gold-lt) 60%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;
-     filter:drop-shadow(0 4px 18px rgba(246,196,83,.25))}
-  .hello{font-size:18px;color:var(--muted);margin-bottom:26px}
-  .hello b{color:var(--snow)}
+  .banner{font-size:14px;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .link{background:none;border:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
-  .card{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(246,196,83,.28);
-        border-radius:24px;padding:28px 22px;backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-  .card h2{font-size:15px;font-weight:500;color:var(--muted);margin-bottom:16px}
-  .hidden{display:none!important}
+  .panel{display:flex;flex-direction:column;gap:20px}
+  h1{font:600 clamp(30px,7.5vw,44px)/1.08 var(--sans);letter-spacing:-.03em;text-wrap:balance}
+  .lede{color:var(--muted);max-width:52ch}
 
-  /* countdown */
-  .count{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .count div{background:rgba(0,0,0,.3);border-radius:16px;padding:14px 4px;border:1px solid rgba(255,255,255,.08)}
-  .count b{display:block;font-size:clamp(28px,9vw,44px);font-variant-numeric:tabular-nums;color:var(--gold-lt);font-weight:700}
-  .count span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-  .when{margin-top:16px;font-size:14px;color:var(--muted)}
+  .clock{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  .clock div{padding:18px 16px;border-left:1px solid var(--line)}
+  .clock div:first-child{border-left:0}
+  .clock b{display:block;font:500 clamp(28px,8vw,40px)/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .clock span{font:400 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 
-  /* draw */
-  .btn{appearance:none;border:0;cursor:pointer;font:700 19px "DM Sans",sans-serif;color:#fff;padding:18px 34px;border-radius:999px;
-       background:linear-gradient(180deg,#e8243f,var(--berry-dk));box-shadow:0 8px 0 #5c0715,0 18px 40px rgba(200,16,46,.45);
-       transition:transform .1s,box-shadow .1s;animation:bob 2.2s infinite ease-in-out}
-  .btn:active{transform:translateY(6px);box-shadow:0 2px 0 #5c0715,0 8px 20px rgba(200,16,46,.4)}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  .gift{font-size:92px;line-height:1;margin-bottom:18px;display:inline-block;animation:wiggle 2.4s infinite}
-  @keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-9deg)}90%{transform:rotate(9deg)}95%{transform:rotate(-5deg)}}
+  .btn{appearance:none;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:600 16px var(--sans);padding:15px 22px;cursor:pointer;transition:transform .12s,opacity .12s;width:100%}
+  .btn:hover{opacity:.92} .btn:active{transform:scale(.985)}
+  .btn:disabled{background:var(--line);color:var(--muted);cursor:not-allowed;opacity:1}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);width:auto;padding:10px 16px;font-weight:500;font-size:14px}
+  .note{font-size:14px;color:var(--muted)}
+  .err{font-size:14px;color:var(--accent)}
 
-  .reel-wrap{position:relative;height:96px;overflow:hidden;border-radius:18px;background:#fdf8ee;
-             box-shadow:inset 0 14px 18px -8px rgba(0,0,0,.55),inset 0 -14px 18px -8px rgba(0,0,0,.55);border:3px solid var(--gold)}
+  /* reel */
+  .reel-wrap{height:104px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--surface);
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(180deg,transparent,#000 32%,#000 68%,transparent)}
   .reel{will-change:transform}
-  .reel div{height:96px;display:flex;align-items:center;justify-content:center;
-            font:700 clamp(34px,10vw,50px) "Mountains of Christmas",serif;color:var(--berry-dk)}
-  .reel-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;
-     background:linear-gradient(180deg,rgba(11,31,26,.5),transparent 30%,transparent 70%,rgba(11,31,26,.5))}
-  .drum{margin-top:14px;color:var(--gold);font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:12px}
+  .reel div{height:104px;display:flex;align-items:center;padding:0 22px;font:600 clamp(34px,9vw,48px)/1 var(--sans);letter-spacing:-.03em}
+  .bar{height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent)}
 
   /* reveal */
-  .to-label{color:var(--muted);font-size:15px}
-  .to-name{font-family:"Mountains of Christmas",serif;font-size:clamp(58px,18vw,96px);line-height:1.05;color:var(--gold-lt);
-           text-shadow:0 0 30px rgba(246,196,83,.55);margin:4px 0 12px;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
-  @keyframes pop{from{transform:scale(.2) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-  .hush{font-size:14px;color:var(--muted)}
-  .hide-btn{margin-top:18px;background:none;border:1px solid rgba(255,255,255,.25);color:var(--snow);border-radius:999px;padding:10px 20px;font:500 14px "DM Sans",sans-serif;cursor:pointer}
+  .kicker{font:500 13px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .name{font:700 clamp(56px,17vw,104px)/.95 var(--sans);letter-spacing:-.05em;overflow-wrap:anywhere;animation:rise .6s cubic-bezier(.2,.9,.2,1) both}
+  .name.masked{color:var(--line)}
+  @keyframes rise{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
-  .rules{margin-top:22px;display:grid;gap:10px;text-align:left}
-  .rules p{background:rgba(0,0,0,.22);border-radius:14px;padding:13px 16px;font-size:15px;color:#e6efe9;border:1px solid rgba(255,255,255,.06)}
-  .rules b{color:var(--gold-lt)}
-  .crew{margin-top:22px;font-size:13px;color:var(--muted);line-height:2}
-  .crew span{display:inline-block;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:1px 11px;margin:0 2px}
-  .crew span.me{border-color:var(--gold);color:var(--gold-lt)}
-  @media (prefers-reduced-motion:reduce){.btn,.gift,.lights i{animation:none}}
+  section h2{font:500 13px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;margin-bottom:10px}
+  .list{list-style:none;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+  .list li{border-top:1px solid var(--line)} .list li:first-child{border-top:0}
+  .list label,.list .static{display:flex;align-items:center;gap:12px;padding:13px 16px;font-weight:500}
+  .list label{cursor:pointer} .list label:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+  .list input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+  .list .st{margin-left:auto;font:400 12px var(--mono);color:var(--muted)}
+  .list .done .st{color:var(--ok)}
+  .list li.done label{cursor:not-allowed;color:var(--muted)}
+  .list li.sel{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+  .list li.you .st{color:var(--ink)}
+
+  dl{border-top:1px solid var(--line)}
+  dl div{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+  dt{font:400 12px/1.9 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+  dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:22px;width:min(520px,calc(100vw - 32px));margin:auto}
+  dialog::backdrop{background:rgba(8,10,12,.6)}
+  dialog h3{font:600 22px/1.2 var(--sans);letter-spacing:-.02em;margin-bottom:6px}
+  .steps{list-style:none;font:400 13px/2 var(--mono);color:var(--muted);margin:10px 0 14px}
+  .steps li::before{content:"> "}
+  .video{aspect-ratio:16/9;width:100%;border:0;border-radius:10px;background:#000;margin:14px 0}
+  dialog .col{display:flex;flex-direction:column;gap:4px}
+
+  canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+  @media (max-width:420px){.clock div{padding:14px 10px}}
+  @media (prefers-reduced-motion:reduce){.name{animation:none}}
 </style>
 </head>
 <body>
-<canvas id="snow" class="fx"></canvas>
-<canvas id="confetti" class="fx"></canvas>
-<div class="lights" id="lights"></div>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header>
+    <div class="mark">Secret Santa <span>/ 2026</span></div>
+    <div class="pill" id="pill">Locked</div>
+  </header>
 
-<main>
-  <div class="eyebrow">Ho · Ho · Ho · 2026</div>
-  <h1>Secret Santa</h1>
-  <p class="hello" id="hello"></p>
-
-  <section class="card" id="locked">
-    <h2>The draw opens in</h2>
-    <div class="count">
-      <div><b id="cd">0</b><span>days</span></div>
-      <div><b id="ch">00</b><span>hrs</span></div>
-      <div><b id="cm">00</b><span>min</span></div>
-      <div><b id="cs">00</b><span>sec</span></div>
-    </div>
-    <p class="when" id="when"></p>
-  </section>
-
-  <section class="card hidden" id="nolink">
-    <div class="gift">🔒</div>
-    <p style="font-size:17px;margin-bottom:8px"><b>This page needs your personal link.</b></p>
-    <p class="hush">Everyone gets their own secret link from the organiser. Open that one to draw your name.</p>
-  </section>
-
-  <section class="card hidden" id="ready">
-    <div class="gift">🎁</div>
-    <h2>Your name is waiting in Santa's sack. No peeking over shoulders!</h2>
-    <button class="btn" id="drawBtn">Draw my name</button>
-  </section>
-
-  <section class="card hidden" id="spin">
-    <h2>Santa is rummaging through the sack…</h2>
-    <div class="reel-wrap"><div class="reel" id="reel"></div></div>
-    <p class="drum">🥁 drumroll 🥁</p>
-  </section>
-
-  <section class="card hidden" id="reveal">
-    <p class="to-label">You are the Secret Santa for</p>
-    <div class="to-name" id="toName"></div>
-    <p class="hush">🤫 Keep it secret. Keep it safe.</p>
-    <button class="hide-btn" id="hideBtn">Hide name</button>
-  </section>
-
-  <div class="rules">
-    <p>🎁 Buy a gift for the one name you draw. <b>Just one.</b></p>
-    <p>💸 Budget: <b>₹<span id="budget"></span> maximum</b>. Thought beats price.</p>
-    <p>🤐 Tell no one who you got. <b>Not even a hint.</b></p>
+  <div class="banner" id="demoBanner" hidden>
+    <span>Demo mode. Sample names, nothing is saved.</span>
+    <button class="link" id="demoReset">Reset demo</button>
   </div>
-  <p class="crew" id="crew"></p>
-</main>
+
+  <main class="panel">
+    <div class="panel" id="s-locked" hidden>
+      <h1>The draw opens at midnight.</h1>
+      <div class="clock">
+        <div><b id="cd">0</b><span>days</span></div>
+        <div><b id="ch">00</b><span>hrs</span></div>
+        <div><b id="cm">00</b><span>min</span></div>
+        <div><b id="cs">00</b><span>sec</span></div>
+      </div>
+      <p class="lede" id="when"></p>
+    </div>
+
+    <div class="panel" id="s-pick" hidden>
+      <h1>Pick your name, then draw.</h1>
+      <p class="lede">Each name can be drawn once, from one device. Pick your own.</p>
+    </div>
+
+    <div class="panel" id="s-spin" hidden>
+      <h1>Drawing&hellip;</h1>
+      <div class="reel-wrap"><div class="reel" id="reel"></div></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+
+    <div class="panel" id="s-reveal" hidden>
+      <p class="kicker" id="revKicker"></p>
+      <div class="name" id="toName"></div>
+      <p class="lede">Spend up to &#8377;<span class="budget"></span> on their gift, and tell no one.</p>
+      <div class="row">
+        <button class="btn ghost" id="hideBtn">Hide name</button>
+        <button class="btn ghost" id="redrawBtn">Request a redraw</button>
+        <button class="link" id="demoAgain" hidden>Draw as someone else</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="peopleSec">
+    <h2><span id="listTitle">Participants</span><span id="tally"></span></h2>
+    <ul class="list" id="people"></ul>
+    <div class="panel" id="pickActions" style="margin-top:16px" hidden>
+      <button class="btn" id="drawBtn" disabled>Select your name</button>
+      <p class="err" id="err" hidden></p>
+      <p class="note">One draw per name. There is no undo.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>Rules</span></h2>
+    <dl>
+      <div><dt>Gift</dt><dd>Buy one gift, for the one name you draw.</dd></div>
+      <div><dt>Budget</dt><dd>&#8377;<span class="budget"></span> maximum.</dd></div>
+      <div><dt>Secrecy</dt><dd>Don't tell anyone who you got until gifts are opened.</dd></div>
+    </dl>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <div class="col" id="dlgWait">
+    <h3>Redraw request</h3>
+    <ul class="steps" id="steps"></ul>
+    <div class="bar"><i id="dlgBar"></i></div>
+  </div>
+  <div class="col" id="dlgNo" hidden>
+    <h3>Request denied.</h3>
+    <p class="lede">You're stuck with <b id="stuck"></b>. Never gonna give you a redraw.</p>
+    <div id="videoSlot"></div>
+    <button class="btn" id="dlgClose">Accept my fate</button>
+  </div>
+</dialog>
 
 <script>
-const DATA = {"unlock":"2026-12-26T00:00:00+05:30","budget":1500,"people":[{"id":"prashant","name":"Prashant","iv":"krzJws4twJG1B/qE","blob":"qshaDVIPw9fA3d6ZluGn7wbRgqgamzVxGGxakDTUztPw/qW2Qn3EdanngH8XUpymcRHeWZGX/b1gFt1kKXmrw6ykC2ihgv3MrHCquM55WSE="},{"id":"anand","name":"Anand","iv":"pnpHsa/gwZJbxpwj","blob":"5MTruO8lEEAf2JKx6H4OHMM8P9PaaBoNqbCqeZ/sKI5YTp28BLAJtr3sl/XPnJqYAlJ8kSp5QEKlx3ThfxXVBdusKIdMRvPDUIq2iLhkEPs="},{"id":"vishal","name":"Vishal","iv":"uY08hsohyNdZ+qqM","blob":"tjwD+Sb4Tp9IH0fqpEEjD6imwYqDYA4I4NXhg+mX/IRXQqwGZdk4yDwOeNbNSN+S/oicBPiZDGtlpv6ZgfkxJjUqnPD12lO+lTFnr8A7DKA="},{"id":"shreyansh","name":"Shreyansh","iv":"GtT0ZpK+tCX1yavo","blob":"idkEuuRZMPFf3hlBFMTsnXge9Z+lJWdYo1Rg2Lni7MeywI43TdPfS+aU+5GsIA52lsHbhdEQ00XNTJvQtZaV3JbGPuMr3OE4lDMqZR1fXxc="},{"id":"shreyash","name":"Shreyash","iv":"YqrzAC6OJjNyl7Ac","blob":"13uv1AcuPCgcWIg4L68okbyAZzvdAZ4PiE5lr/rPdq/Jge2Xb4jTNs0BNxIjN8qqpcmDhZb1RispkHX57pnVjggzIH5mgdMHbEWIgpJkfJw="},{"id":"bhalan","name":"Bhalan","iv":"LR+rOfYq9WBlImtz","blob":"ZvVEnSwpYwEqgU8LpnIDQgA9oU/Aka115iJVM4iY3fUgXQfZHLri0eZvMVMLpKDP9GGHXFsOofbAmYdtgWNPgIdq5n0iJUs3WFxakWV0Cak="},{"id":"divyansh","name":"Divyansh","iv":"9ghSBrmS0FXvMioW","blob":"RJidtXrnBgLfD4WfXoH3k6QmcullkRdbqdyrAXr5XfqZAJjq4z+APOZV+IF7OjDxEkdarES2XVj6gCtNqL60gOcTGfUNqbkNCzBc+r1HAoY="},{"id":"vaishnav","name":"Vaishnav","iv":"Kp8CSbQ19yC0/dLg","blob":"FeO5l4eLpyo+N0mRU8REkP/IcKAlvrLu+NG79qsy0y57LXjwa30Z8K9pgbbjsFxu4rdBG593+de92Y+cnb4vvcvkGvakn7QNJe9oM/Ueamw="},{"id":"anish","name":"Anish","iv":"t/Yc+jN8KhZAaN/Y","blob":"gFbZ3GKU1nGNT77IWCsQl5d34B9FSy2zQXd0tADStHXF+y2Mg5MKJLhtjvC/iQ88Nvg7QHwfJ1PwH7vAZVTX5qfS6seW0ecbGCH3J5iQDl8="}]};
+const REAL = {"unlock":"2026-12-26T00:00:00+05:30","budget":1500,"k":"sC2WdbdREbmq8jbi","db":"https://textdb.dev/api/data/ss26-f38b39546988b80a19-","people":[{"id":"prashant","name":"Prashant","iv":"TDWzlG4ZEtXDYmdQ","blob":"5rccovVlg1FVGgXowRWvNRq0JFAE2WdA4LEPqVfWaqT07Y0KMBU3iYRmZQyzG2Z3J0y9fGFqL96JZQxwC5X14XZ0lsFs1SWoIrnomdD6LjE="},{"id":"anand","name":"Anand","iv":"bvl9oxhZyiak8kmg","blob":"dyq8eROYJHd6No+TxyK/tJ5tTBQMY4glXQnxYj0l84YRTToJwYr+tg8fcnBGTP2tJVOBxSPM2U/HeiCOjT8H2ZzKVRHwpECALK6K25q3qCM="},{"id":"vishal","name":"Vishal","iv":"hZRkOSbO162qzL4r","blob":"PvrCbw9I+U0oNg658RfMZzbKc9lhIh5Jmd6lbmmZ9ovlhgA9T6Vn2003+etcpDPx5TGvfwnInw9Lwc7aeXkFWME0ZeAS6Kdh+IWtYLrAjig="},{"id":"shreyansh","name":"Shreyansh","iv":"Oe5x7GkCye2jyCO7","blob":"eTgkv/lhXjZ5IbJk5doamHpSlr281WowQS5HL6Zf3URAPCrT44QZmjIKR2g3sJvNYGDo1DMo0Qwmf9s6P+vEWMG/5kexO6IXOR/1YyTkDkQ="},{"id":"shreyash","name":"Shreyash","iv":"u3QvZbzZ/tQSRrMi","blob":"N0mRKNhR46POipONC0G0AZ2E36ta0wFRrpkYUEI18hip94+bsbQ7FGH85XVEZvzPcbs8m35fvJkhwCje3zOQVYvHy+QtVuS+XnAGfHILsUU="},{"id":"bhalan","name":"Bhalan","iv":"zvhBa6xMVQg3pYlt","blob":"VUtyEqB7CRpojEL4a3jTbaNh7vHIiwD1L4vY2VQvb2UCKmufSNg+dZE8NxhacIr0Tgf5DeYeO8zaUkEu810zgOvpY33DL1hgJfYSv2Eop1o="},{"id":"divyansh","name":"Divyansh","iv":"euHewFlY2UbWKCKO","blob":"x9H2vUm1y/93/wYrAVHpQrd3xg2iYRkkUnm/h4YNj/hdcmyvrYen7Rg3cA2YsCbjYAPsEHCT3U6Cp4N/Anpnqqg3ezb60VXhrZu2806FmsM="},{"id":"vaishnav","name":"Vaishnav","iv":"6gMfwVcJJFM1CKhh","blob":"K63s48231jgyvE4ykTthoVZLUD7BpNAwPp/pX52PTvCFdsQ9yevMMWjDza5n9Okq7XHhpn+krHum/I5CmFGN6lcUUUdxZjzCRx1YfluCW/U="},{"id":"anish","name":"Anish","iv":"saMpJHCTIiXPcD3+","blob":"DmdTVrYYpDKi4UMM/xEXfshw+1mX7iJSCbFtV+sgL0b9KEcXcawlU8SfDHez1QbU+vHiihjRX4sF4CFc6EPMeqaiPeKCokFWU+UoSzVp1XM="}]};
+const demo = new URLSearchParams(location.search).has("demo");
 const $ = id => document.getElementById(id);
-const show = id => ["locked","nolink","ready","spin","reveal"].forEach(s => $(s).classList.toggle("hidden", s !== id));
-const unlockAt = new Date(DATA.unlock).getTime();
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-$("budget").textContent = DATA.budget.toLocaleString("en-IN");
-$("lights").innerHTML = "<i></i>".repeat(Math.max(10, Math.round(innerWidth / 42)));
-$("when").textContent = new Date(unlockAt).toLocaleString([], {weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit"}) + " (your local time)";
+/* ---- data sources: real (encrypted pairings + shared store) or demo (in memory) ---- */
+const DATA = demo ? demoData() : REAL;
+function demoData() {
+  const names = ["Ada", "Linus", "Grace", "Dennis", "Margaret", "Ken"];
+  const order = names.slice().sort(() => Math.random() - .5);
+  const to = {}; order.forEach((n, i) => to[n.toLowerCase()] = order[(i + 1) % order.length]);
+  return {unlock: "2000-01-01T00:00:00Z", budget: REAL.budget, people: names.map(n => ({id: n.toLowerCase(), name: n})), to};
+}
+const mem = {};
+const store = demo ? {
+  get: async id => mem[id] || "",
+  set: async (id, v) => { mem[id] = v; }
+} : {
+  get: async id => { const r = await fetch(DATA.db + id, {cache: "no-store"}); if (!r.ok) throw new Error("db"); return (await r.text()).trim(); },
+  set: async (id, v) => { const r = await fetch(DATA.db + id, {method: "POST", headers: {"Content-Type": "text/plain"}, body: v}); if (!r.ok) throw new Error("db"); }
+};
+async function targetFor(p) {
+  if (demo) return DATA.to[p.id];
+  const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(DATA.k + p.id));
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(p.iv)}, key, b64(p.blob));
+  return JSON.parse(new TextDecoder().decode(pt)).to;
+}
+let demoMine = null;
+const mine = {
+  get: () => demo ? demoMine : localStorage.getItem("ss26-me"),
+  set: id => demo ? (demoMine = id) : localStorage.setItem("ss26-me", id)
+};
 
-let me = null, target = null;
+/* ---- state ---- */
+const unlockAt = new Date(DATA.unlock).getTime();
+const drawn = {};          // id -> true once drawn (from the store)
+let selected = null, target = null, state = "locked";
 
-async function unlockLink() {
-  const [id, token] = decodeURIComponent(location.hash.slice(1)).split(".");
-  const p = DATA.people.find(x => x.id === id);
-  if (!p || !token) return;
-  try {
-    const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-    const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
-    const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(p.iv)}, key, b64(p.blob));
-    target = JSON.parse(new TextDecoder().decode(pt)).to;
-    me = p;
-  } catch (e) {}
+document.querySelectorAll(".budget").forEach(e => e.textContent = DATA.budget.toLocaleString("en-IN"));
+$("when").textContent = "Opens " + new Date(unlockAt).toLocaleString([], {weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit"}) + ", your local time. Come back then to draw a name.";
+$("demoBanner").hidden = !demo;
+$("demoReset").onclick = () => location.reload();
+
+function show(s) {
+  state = s;
+  for (const k of ["locked", "pick", "spin", "reveal"]) $("s-" + k).hidden = k !== s;
+  $("pickActions").hidden = s !== "pick";
+  $("peopleSec").hidden = s === "spin";
+  $("listTitle").textContent = s === "pick" ? "Who are you?" : "Participants";
+  renderList();
 }
 
+function renderList() {
+  const ul = $("people"), meId = mine.get(), picking = state === "pick";
+  ul.textContent = "";
+  for (const p of DATA.people) {
+    const li = document.createElement("li"), done = !!drawn[p.id];
+    const row = document.createElement(picking ? "label" : "div");
+    if (!picking) row.className = "static";
+    if (picking) {
+      const r = document.createElement("input");
+      r.type = "radio"; r.name = "who"; r.id = "who-" + p.id; r.disabled = done; r.checked = selected === p.id;
+      r.onchange = () => { selected = p.id; renderList(); };
+      row.append(r);
+    }
+    const nm = document.createElement("span"); nm.textContent = p.name;
+    const st = document.createElement("span"); st.className = "st";
+    st.textContent = p.id === meId ? "You, drawn" : done ? "Drawn" : state === "locked" ? "Waiting" : "Not drawn";
+    row.append(nm, st); li.append(row);
+    li.className = [done ? "done" : "", p.id === meId ? "you" : "", picking && selected === p.id ? "sel" : ""].join(" ");
+    ul.append(li);
+  }
+  const n = DATA.people.filter(p => drawn[p.id]).length;
+  $("tally").textContent = state === "locked" ? DATA.people.length + " people" : n + " of " + DATA.people.length + " drawn";
+  const pill = $("pill");
+  pill.textContent = demo ? "Demo" : state === "locked" ? "Locked" : "Open";
+  pill.classList.toggle("open", state !== "locked");
+  const sel = DATA.people.find(p => p.id === selected && !drawn[p.id]);
+  if (!sel) selected = null;
+  $("drawBtn").disabled = !sel;
+  $("drawBtn").textContent = sel ? "Draw as " + sel.name : "Select your name";
+}
+
+async function refresh() {
+  const res = await Promise.allSettled(DATA.people.map(p => store.get(p.id)));
+  res.forEach((r, i) => { if (r.status === "fulfilled") drawn[DATA.people[i].id] = r.value !== ""; });
+  if (state !== "spin") renderList();
+  return res.every(r => r.status === "fulfilled");
+}
+
+function fail(msg) { const e = $("err"); e.textContent = msg; e.hidden = !msg; }
+
+/* ---- the draw ---- */
+$("drawBtn").onclick = async () => {
+  const p = DATA.people.find(x => x.id === selected); if (!p) return;
+  const btn = $("drawBtn"); btn.disabled = true; btn.textContent = "Checking\u2026"; fail("");
+  try {
+    if (await store.get(p.id) !== "") { drawn[p.id] = true; selected = null; renderList(); return fail(p.name + " has already been drawn on another device. If that wasn't you, tell the organiser."); }
+    const stamp = "1|" + Date.now() + "|" + Math.random().toString(36).slice(2, 10);
+    await store.set(p.id, stamp);
+    if (await store.get(p.id) !== stamp) { drawn[p.id] = true; selected = null; renderList(); return fail("Someone drew as " + p.name + " a moment before you. Tell the organiser if that wasn't you."); }
+    target = await targetFor(p);
+  } catch (e) { renderList(); return fail("Couldn't reach the draw server. Check your connection and try again."); }
+  drawn[p.id] = true; mine.set(p.id);
+  spin(p);
+};
+
+function spin(p) {
+  show("spin");
+  const others = DATA.people.map(x => x.name).filter(n => n !== p.name), items = [];
+  for (let i = 0; i < 40; i++) {
+    let n; do { n = others[Math.floor(Math.random() * others.length)]; } while (n === items[i - 1] || (i > 36 && n === target));
+    items.push(n);
+  }
+  items.push(target);
+  const reel = $("reel"); reel.textContent = "";
+  for (const n of items) { const d = document.createElement("div"); d.textContent = n; reel.append(d); }
+  const end = -(items.length - 1) * 104, dur = reduce ? 600 : 5600;
+  $("bar").animate([{width: "0"}, {width: "100%"}], {duration: dur, easing: "linear", fill: "forwards"});
+  reel.animate(
+    [{transform: "translateY(0)"}, {transform: `translateY(${end + 34}px)`, offset: .9}, {transform: `translateY(${end - 6}px)`, offset: .96}, {transform: `translateY(${end}px)`}],
+    {duration: dur, easing: "cubic-bezier(.1,.6,.1,1)", fill: "forwards"}
+  ).onfinish = () => setTimeout(() => reveal(p, true), reduce ? 200 : 800);
+}
+
+function reveal(p, fresh) {
+  $("revKicker").textContent = p.name + ", you're buying for";
+  $("toName").textContent = target; $("toName").classList.remove("masked");
+  $("hideBtn").textContent = "Hide name";
+  $("demoAgain").hidden = !demo;
+  show("reveal");
+  scrollTo({top: 0, behavior: "smooth"});
+  if (fresh && !reduce) confetti();
+}
+
+$("hideBtn").onclick = e => {
+  const masked = $("toName").classList.toggle("masked");
+  $("toName").textContent = masked ? "\u2022\u2022\u2022\u2022\u2022\u2022" : target;
+  e.target.textContent = masked ? "Show name" : "Hide name";
+};
+$("demoAgain").onclick = () => { demoMine = null; selected = null; target = null; show("pick"); };
+
+/* ---- redraw request ---- */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+$("redrawBtn").onclick = async () => {
+  const dlg = $("dlg"); $("dlgWait").hidden = false; $("dlgNo").hidden = true; $("steps").textContent = "";
+  dlg.showModal();
+  $("dlgBar").animate([{width: "0"}, {width: "100%"}], {duration: 2100, easing: "ease-in-out", fill: "forwards"});
+  for (const s of ["Checking eligibility", "Returning name to the pool", "Reshuffling"]) {
+    const li = document.createElement("li"); li.textContent = s; $("steps").append(li); await wait(700);
+  }
+  $("stuck").textContent = target;
+  const f = document.createElement("iframe");
+  f.className = "video"; f.title = "Redraw result"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.src = "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0";
+  $("videoSlot").replaceChildren(f);
+  $("dlgWait").hidden = true; $("dlgNo").hidden = false;
+};
+$("dlgClose").onclick = () => $("dlg").close();
+$("dlg").addEventListener("close", () => $("videoSlot").replaceChildren());
+
+/* ---- confetti ---- */
+function confetti() {
+  const c = $("fx"), x = c.getContext("2d"), dpr = devicePixelRatio || 1;
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr; x.scale(dpr, dpr);
+  const css = getComputedStyle(document.documentElement);
+  const cols = ["--accent", "--ok", "--ink", "--muted"].map(v => css.getPropertyValue(v).trim());
+  const ps = Array.from({length: 140}, () => {
+    const a = -Math.PI / 2 + (Math.random() - .5) * 1.9, s = Math.random() * 15 + 6;
+    return {x: innerWidth / 2, y: innerHeight * .5, vx: Math.cos(a) * s, vy: Math.sin(a) * s, w: Math.random() * 7 + 3, h: Math.random() * 3 + 2, r: Math.random() * 6, vr: Math.random() * .3 - .15, col: cols[Math.floor(Math.random() * cols.length)], life: 1};
+  });
+  (function loop() {
+    x.clearRect(0, 0, innerWidth, innerHeight); let alive = false;
+    for (const p of ps) {
+      p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.vy > 2) p.life -= .011;
+      if (p.life <= 0 || p.y > innerHeight + 20) continue; alive = true;
+      x.save(); x.globalAlpha = p.life; x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.col; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore();
+    }
+    if (alive) requestAnimationFrame(loop); else x.clearRect(0, 0, innerWidth, innerHeight);
+  })();
+}
+
+/* ---- boot ---- */
 function tick() {
   const left = unlockAt - Date.now();
   if (left <= 0) return true;
@@ -184,89 +381,17 @@ function tick() {
   $("cs").textContent = pad(s % 60);
   return false;
 }
-
-function open() {
-  if (!me) return show("nolink");
-  if (localStorage.getItem("ss26-drawn-" + me.id)) return showReveal(false);
-  show("ready");
+async function open() {
+  const meId = mine.get(), me = DATA.people.find(p => p.id === meId);
+  if (me) {
+    try { target = await targetFor(me); drawn[me.id] = true; reveal(me, false); } catch (e) { show("pick"); }
+  } else show("pick");
+  const ok = await refresh();
+  if (!ok && state === "pick") fail("Couldn't reach the draw server. Check your connection and reload.");
+  if (!demo) setInterval(refresh, 20000);
 }
-
-function showReveal(party) {
-  $("toName").textContent = target;
-  show("reveal");
-  if (party) burst();
-}
-
-$("drawBtn").onclick = () => {
-  show("spin");
-  const others = DATA.people.map(p => p.name).filter(n => n !== me.name);
-  const reel = $("reel"), items = [];
-  for (let i = 0; i < 44; i++) {
-    let n; do { n = others[Math.floor(Math.random() * others.length)]; } while (n === items[i - 1] || (i > 40 && n === target));
-    items.push(n);
-  }
-  items.push(target);
-  reel.innerHTML = items.map(n => "<div>" + n + "</div>").join("");
-  const end = -(items.length - 1) * 96;
-  const anim = reel.animate(
-    [{transform:"translateY(0)"}, {transform:`translateY(${end + 30}px)`, offset:.93}, {transform:`translateY(${end - 8}px)`, offset:.97}, {transform:`translateY(${end}px)`}],
-    {duration:6500, easing:"cubic-bezier(.12,.6,.1,1)", fill:"forwards"});
-  anim.onfinish = () => setTimeout(() => {
-    localStorage.setItem("ss26-drawn-" + me.id, "1");
-    showReveal(true);
-  }, 900);
-};
-
-$("hideBtn").onclick = e => {
-  const hidden = $("toName").textContent !== target;
-  $("toName").textContent = hidden ? target : "🎁 🤫 🎁";
-  e.target.textContent = hidden ? "Hide name" : "Show name";
-};
-
-/* snow */
-(function () {
-  const c = $("snow"), x = c.getContext("2d"); let W, H, flakes = [];
-  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
-  size(); addEventListener("resize", size);
-  for (let i = 0; i < 110; i++) flakes.push({x:Math.random(), y:Math.random(), r:Math.random() * 2.6 + .6, v:Math.random() * .0009 + .0004, p:Math.random() * 6.28});
-  (function loop(t) {
-    x.clearRect(0, 0, W, H); x.fillStyle = "rgba(255,255,255,.85)";
-    for (const f of flakes) {
-      f.y += f.v * (f.r + 1); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
-      x.globalAlpha = .35 + f.r / 5;
-      x.beginPath(); x.arc((f.x + Math.sin(t / 1800 + f.p) * .012) * W, f.y * H, f.r, 0, 6.28); x.fill();
-    }
-    requestAnimationFrame(loop);
-  })(0);
-})();
-
-/* confetti */
-function burst() {
-  const c = $("confetti"), x = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
-  const cols = ["#f6c453", "#ffe7a3", "#e8243f", "#4fd68b", "#ffffff", "#6ec3ff"];
-  const ps = Array.from({length:220}, () => {
-    const a = Math.random() * Math.PI * 2, s = Math.random() * 13 + 4;
-    return {x:c.width / 2, y:c.height * .42, vx:Math.cos(a) * s, vy:Math.sin(a) * s - 6, w:Math.random() * 9 + 4, h:Math.random() * 5 + 3, r:Math.random() * 6, vr:Math.random() * .4 - .2, col:cols[Math.floor(Math.random() * cols.length)], life:1};
-  });
-  (function loop() {
-    x.clearRect(0, 0, c.width, c.height); let alive = false;
-    for (const p of ps) {
-      p.vy += .28; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.y > c.height * .7) p.life -= .012;
-      if (p.life <= 0 || p.y > c.height + 20) continue; alive = true;
-      x.save(); x.globalAlpha = Math.max(0, p.life); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.col; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore();
-    }
-    if (alive) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height);
-  })();
-}
-
-(async function init() {
-  await unlockLink();
-  $("hello").innerHTML = me ? "Hey <b>" + me.name + "</b>, welcome to the North Pole." : "A very merry gift exchange.";
-  $("crew").innerHTML = "The crew: " + DATA.people.map(p => `<span class="${me && p.id === me.id ? "me" : ""}">${p.name}</span>`).join(" ");
-  if (tick()) return open();
-  show("locked");
-  const iv = setInterval(() => { if (tick()) { clearInterval(iv); open(); } }, 250);
-})();
+if (tick()) open();
+else { show("locked"); const t = setInterval(() => { if (tick()) { clearInterval(t); open(); } }, 250); }
 </script>
 </body>
 </html>
