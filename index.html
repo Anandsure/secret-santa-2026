@@ -127,7 +127,8 @@
   dialog .lede{color:var(--ink-muted)}
   .steps{list-style:none;font:400 13px/1.9 var(--mono);color:var(--ink-muted)}
   .steps li::before{content:"> "}
-  .video{display:block;aspect-ratio:16/9;width:100%;border:0;border-radius:12px;background:#000}
+  .slot{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+  .video{display:block;width:100%;height:100%;border:0}
 
   @media (max-width:480px){
     .wrap{padding:var(--s7) var(--s4) var(--s7);gap:var(--s5)}
@@ -145,7 +146,7 @@
 <div class="wrap">
   <header class="hero">
     <div class="hero-top">
-      <span class="label">Christmas 2026</span>
+      <span class="label" id="hello">Christmas 2026</span>
       <span class="pill" id="pill">Locked</span>
     </div>
     <div class="hero-main">
@@ -162,7 +163,7 @@
         </g>
       </svg>
     </div>
-    <p>One name each, &#8377;<span class="budget"></span> a gift, zero spoilers.</p>
+    <p>One name each, &#8377;<span class="budget"></span> budget, zero spoilers.</p>
   </header>
 
   <div class="banner" id="demoBanner" hidden>
@@ -186,7 +187,21 @@
 
     <div class="stack-sm" id="s-pick" hidden>
       <h2>Pick your name, then draw.</h2>
-      <p class="lede">Each name can be drawn once, from one device. Pick your own.</p>
+      <p class="lede">In the demo you can draw as any sample name.</p>
+    </div>
+
+    <div class="stack" id="s-ready" hidden>
+      <div class="stack-sm">
+        <p class="label" id="readyKicker"></p>
+        <h2>Your name is in the hat.</h2>
+        <p class="lede">You get one draw. Make sure nobody can see your screen.</p>
+      </div>
+      <button class="btn" id="goBtn">Draw my name</button>
+    </div>
+
+    <div class="stack-sm" id="s-nolink" hidden>
+      <h2>Open your personal link.</h2>
+      <p class="lede">Everyone gets a private link from the organiser. The draw only works through that link.</p>
     </div>
 
     <div class="stack" id="s-spin" hidden>
@@ -199,7 +214,7 @@
       <div class="stack-sm">
         <p class="label" id="revKicker"></p>
         <div class="name" id="toName"></div>
-        <p class="lede">Spend up to &#8377;<span class="budget"></span> on their gift, and tell no one.</p>
+        <p class="lede">Spend up to &#8377;<span class="budget"></span> on their gift(s), and tell no one.</p>
       </div>
       <div class="row">
         <button class="btn ghost" id="hideBtn">Hide name</button>
@@ -223,7 +238,7 @@
 
   <dl class="rules">
     <span class="label">House rules</span>
-    <div><dt>Gift</dt><dd>Buy one gift, for the one name you draw.</dd></div>
+    <div><dt>Gift</dt><dd>Buy gift(s) for the one name you draw.</dd></div>
     <div><dt>Budget</dt><dd>&#8377;<span class="budget"></span> maximum.</dd></div>
     <div><dt>Secrecy</dt><dd>Don't tell anyone who you got until gifts are opened.</dd></div>
   </dl>
@@ -231,29 +246,35 @@
 </div>
 
 <dialog id="dlg">
-  <div class="stack" id="dlgWait">
-    <h3>Redraw request</h3>
-    <ul class="steps" id="steps"></ul>
-    <div class="bar"><i id="dlgBar"></i></div>
+  <div class="stack" id="dlgAsk">
+    <div class="stack-sm">
+      <h3>Hey, do you also want a redraw?</h3>
+      <p class="lede">Not feeling <b id="askName"></b>? We can put the name back in the hat and draw again.</p>
+    </div>
+    <div class="row">
+      <button class="btn" id="askYes" style="flex:1">Yes, redraw</button>
+      <button class="btn ghost" id="askNo" style="min-height:52px">No, I'm good</button>
+    </div>
   </div>
   <div class="stack" id="dlgNo" hidden>
     <div class="stack-sm">
       <h3>Request denied.</h3>
       <p class="lede">You're stuck with <b id="stuck"></b>. Never gonna give you a redraw.</p>
     </div>
-    <div id="videoSlot"></div>
+    <div class="stack-sm"><div id="videoSlot" class="slot"></div><p class="note" id="soundHint" hidden>Tap the video for sound.</p></div>
     <button class="btn" id="dlgClose">Accept my fate</button>
   </div>
 </dialog>
 
 <script>
-const REAL = {"unlock":"2026-12-26T00:00:00+05:30","budget":1500,"k":"XQuoEgSQhQZVwbsO","db":"https://textdb.dev/api/data/ss26-7b886e1680d7bfe74e-","people":[{"id":"prashant","name":"Prashant","iv":"29P8BXGASYDfwfXK","blob":"wA4YpvJx3DaFkfa7bZhvyKfdbjKIg5Gb9+ZZvwy6RzkqxWmZHdd8zb3SIMqQEYEcx4epuhImhnAq6hMiOS15dXAh4yioYzfrv468VkwHTk0="},{"id":"anand","name":"Anand","iv":"RWOv1bB+Mtd0M/AM","blob":"WFfnWS5bmSItK/cbUvuDEeu5BKV0cs+4W+R3hYVmua5UdsxEZVPDLZMz5fXAigXPTfwqOzpJggt8AqgKH7PylXk0pu1zB+mUExgNoLdnaT0="},{"id":"vishal","name":"Vishal","iv":"aqbq8lnlv/t8mIFA","blob":"9oQeqiPerdWJ6q3VRJfXuQxlpCabffQ8ZFBOvFlst44NhcujJi9bfnZz/W+IxptzO5wt96ckKz9NprwyFEkCMaT7EhbIUfNO17H3Cpv3B38="},{"id":"shreyansh","name":"Shreyansh","iv":"74L2JOixTCz6T/5w","blob":"8kHHQG8gHoJDEZQ4AMGaJiqHyP5IQd+B/NE7MAIMfJ6S8Px10XaCukZo4e6nkpOm3juoUZkZX1Rz5BlbsthAxJCOhRDsCxD1myAX3xvlihI="},{"id":"shreyash","name":"Shreyash","iv":"gWOJn9XQO7CYnxcx","blob":"eDZ/avjj5yFgLNUSWjx4PptWJxaT7yRu8NFFd6xKPP1V2QwvWqKf/KebrLVOF2NTKGjtqKEt9wlGaao1mi1+YLxGNKQCRHalz16ZkO4eCM8="},{"id":"bhalan","name":"Bhalan","iv":"bWXHeKDeQ7wy447x","blob":"20dXSf4YgyPYAU3PIDpQBFwnveWYMuTKGpTyUktqYYtajoskPhWd40ymwXlFKQ+WgB667Ofe+iTR0/rGtfCl++daJcMN5NhZEBtr+FxvNVU="},{"id":"divyansh","name":"Divyansh","iv":"Rs1YIAgjWUvyb+2S","blob":"Kqsjjih04lNySOIYQ0oUXUx58bUTHwxvglO4jY2/i1ju28Mu75lWjCXmVQ8jk+aS5UlxcN1Dgcm6ajtxl+J9reDcFiijbR2DQurG3awwCcM="},{"id":"vaishnav","name":"Vaishnav","iv":"6RmpqfjPIBKjvWz7","blob":"aLIGzPCDoY8awa25Fr8ImSn9K65QL8BYaU7Zk3Kwr/KtP/0T5i9Q+7b6nsI6XJmoIf0AWO3t8IK1MGKQ08Dp9d3qZDFw2/vb744xdpnaevM="},{"id":"anish","name":"Anish","iv":"9Cc2lCVKGdHBEOdv","blob":"sLC3Y1VtZXuCEUuv6oYPyAe2z/CdRM+K5AmsZoiVQbSHU6LDhIzyU6OwrA01dKc/gyp54Az1o5vSRBeN548vLcfrEsna63MHqkIgz3P5BN0="}]};
+const REAL = {"unlock":"2026-12-26T00:00:00+05:30","budget":1500,"db":"https://textdb.dev/api/data/ss26-cd2020ec03160e7398-","people":[{"id":"prashant","name":"Prashant"},{"id":"anand","name":"Anand"},{"id":"vishal","name":"Vishal"},{"id":"shreyansh","name":"Shreyansh"},{"id":"shreyash","name":"Shreyash"},{"id":"bhalan","name":"Bhalan"},{"id":"divyansh","name":"Divyansh"},{"id":"vaishnav","name":"Vaishnav"},{"id":"anish","name":"Anish"}],"sealed":[{"iv":"64y9sSeNVxm+U9Ja","blob":"i9GY3eQHMrHuG31H6pMEQW74qEXmHA2FOa41fcujy7Bx3kYR2w+yxiFKYOb/NY5rCGg3yAMP1JDqQ4MmXxwVYGt11vLEggkzBwNm2OJMNrAda4jjChoI3tYt8XslRy3uoUNQvsItSSMdqm30yvDeVQ=="},{"iv":"5ru7X32V433oANy+","blob":"UrTxnwiirWqx4+YtPmbBrwydNSbh/wDgVhJYLxOrww8TWsGDNmAb0M4V6IgYsNQvunomT6LEyD5h7FB/am0dr+AyjZPLFejBOQ8Qh8i4iHt/NAcV1peBM35+178UekzS9zPqtchBhzFSBSXAZwobgg=="},{"iv":"WQkK0ATmDsziVhZj","blob":"5WA+nRtDHnHWP9QPm/EoggXEyM5ywPOzuDThm9YxfXPgry06bKHvHejVAWNoPnrbRCK2aWQUGBnsj887y90/ihE6ap7L+rFvw3IhHAQ8vWdI6msISxHgczD6t1slIchKmF7mdKzZ9x5XhsNApnbtaQ=="},{"iv":"XnUINgrmi12Gny+Y","blob":"T/i6/O3hhs88wQ96MFSxdowu+EcTGlhIagDtQMST1FgVyCtgz1E/1U/aDrT087exT2A5r85jH63MVpIriFs6KUkaIzSBbU/egfvBTylp8GeZeKP3iVlLfuJCx5Y266/T0yjDfy2wB2ovuiIVGrhWzg=="},{"iv":"cVQvRJdKREDEVakh","blob":"0MIr8iVflHVV/yQhxKO2YT3hEHZAiggyz0LAFxI+n15nMVa3g8TG8MyqOWgH8naygA2ROBHFFcCAyS9w8VQ/xhj6l2oQMURAMP2YNUg2LgC3EdER6qIoP1pYPBAiz0wsCsVuI76mwr8G5oxnQt5Kfw=="},{"iv":"JUCTeXqhUxt+7G1H","blob":"Wed2ey3e/wMgmWeRce+nECwA3VJ6hWVKHsWbJIdjEQbLibmHwztS9DmcOZ38Goeng2lopRflB99Ou49+9PxJXSehlNidcLvjDuxzHaZMLM68AmluPH7nErwAES5FtaP+j2vZt2t8s3KVKUnDcKSktQ=="},{"iv":"Oyy3XLK1ugU5AqGo","blob":"Y/o4WNPBYmYEvpfv9vTBojs7Qka9R+AmE8MKYbRIJfLFfBKk+OvABtr5oe/T4dADRO6GZ1oSM5+QCMngUzHTc24aHSysEHKOoTIdj3PGSg9k+wzU2oPFuJBy/+gW37jsIq9Ruxu4Ug53QkeTXN4/pQ=="},{"iv":"2EGhd2SZJWimvaos","blob":"8Q0tnRAschSQkCkvIWc4eXHWmiLJukmiK1JgrfOeNmqN17VMdP3IFjV0mCOg3rq1JSFCW8/Gtq3K+AprBglYtpDLuAHqyO6Nq/Zbdzu/jSAl6AApeFOlszTJiQpC+fQQ4CNIcR/9ntF7hGDFFm+qHA=="},{"iv":"+r2IyCbXT8jSU3Rc","blob":"dWTZ/HBgnj4tYWpNHzbfnZALVitFLjg30gJKm0kzuRfJeJD/0bPIrRoD0/uGs1HcA/o8JKykqTZK0Xdm1JzwVSLTEDeAg+qssySyyyYrLQIncIhKqosy6gmGSt8bh3BQNa+YudkyZglK2e/uPmbkMg=="}]};
 const demo = new URLSearchParams(location.search).has("demo");
 const $ = id => document.getElementById(id);
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---- data sources: real (encrypted pairings + shared store) or demo (in memory) ---- */
+/* ---- data: real (sealed pairings + shared store) or demo (in memory) ---- */
 const DATA = demo ? demoData() : REAL;
 function demoData() {
   const names = ["Ada", "Linus", "Grace", "Dennis", "Margaret", "Ken"];
@@ -269,23 +290,33 @@ const store = demo ? {
   get: async id => { const r = await fetch(DATA.db + id, {cache: "no-store"}); if (!r.ok) throw new Error("db"); return (await r.text()).trim(); },
   set: async (id, v) => { const r = await fetch(DATA.db + id, {method: "POST", headers: {"Content-Type": "text/plain"}, body: v}); if (!r.ok) throw new Error("db"); }
 };
-async function targetFor(p) {
-  if (demo) return DATA.to[p.id];
-  const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(DATA.k + p.id));
-  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
-  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(p.iv)}, key, b64(p.blob));
-  return JSON.parse(new TextDecoder().decode(pt)).to;
-}
-let demoMine = null;
-const mine = {
-  get: () => demo ? demoMine : localStorage.getItem("ss26-me-" + REAL.k),
-  set: id => demo ? (demoMine = id) : localStorage.setItem("ss26-me-" + REAL.k, id)
+const localFlag = {
+  key: id => "ss26-" + DATA.db.slice(-14) + id,
+  get: id => { try { return !!localStorage.getItem(localFlag.key(id)); } catch (e) { return false; } },
+  set: id => { try { localStorage.setItem(localFlag.key(id), "1"); } catch (e) {} }
 };
 
 /* ---- state ---- */
 const unlockAt = new Date(DATA.unlock).getTime();
-const drawn = {};          // id -> true once drawn (from the store)
-let selected = null, target = null, state = "locked";
+const drawn = {};                       // id -> true once drawn
+let me = null, target = null, selected = null, state = "locked";
+
+// A personal link carries only a random key. Whichever sealed entry it opens says who you are.
+async function identify() {
+  const token = location.hash.slice(1);
+  if (demo || !token) return;
+  try {
+    const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+    const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+    for (const s of DATA.sealed) {
+      try {
+        const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(s.iv)}, key, b64(s.blob));
+        const o = JSON.parse(new TextDecoder().decode(pt));
+        me = DATA.people.find(p => p.name === o.me); target = o.to; return;
+      } catch (e) {}
+    }
+  } catch (e) {}
+}
 
 document.querySelectorAll(".budget").forEach(e => e.textContent = DATA.budget.toLocaleString("en-IN"));
 $("when").textContent = "Opens " + new Date(unlockAt).toLocaleString([], {weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit"}) + ", your local time. Come back then to draw a name.";
@@ -294,7 +325,7 @@ $("demoReset").onclick = () => location.reload();
 
 function show(s) {
   state = s;
-  for (const k of ["locked", "pick", "spin", "reveal"]) $("s-" + k).hidden = k !== s;
+  for (const k of ["locked", "pick", "ready", "nolink", "spin", "reveal"]) $("s-" + k).hidden = k !== s;
   $("pickActions").hidden = s !== "pick";
   $("peopleSec").hidden = s === "spin";
   $("listTitle").textContent = s === "pick" ? "Who are you?" : "Participants";
@@ -302,10 +333,10 @@ function show(s) {
 }
 
 function renderList() {
-  const ul = $("people"), meId = mine.get(), picking = state === "pick";
+  const ul = $("people"), picking = state === "pick";
   ul.textContent = "";
   for (const p of DATA.people) {
-    const li = document.createElement("li"), done = !!drawn[p.id];
+    const li = document.createElement("li"), done = !!drawn[p.id], mine = me && p.id === me.id;
     const row = document.createElement(picking ? "label" : "div");
     if (!picking) row.className = "static";
     if (picking) {
@@ -316,9 +347,9 @@ function renderList() {
     }
     const nm = document.createElement("span"); nm.textContent = p.name;
     const st = document.createElement("span"); st.className = "st";
-    st.textContent = p.id === meId ? "You, drawn" : done ? "Drawn" : state === "locked" ? "Waiting" : "Not drawn";
+    st.textContent = mine ? (done ? "You, drawn" : "You") : done ? "Drawn" : state === "locked" ? "Waiting" : "Not drawn";
     row.append(nm, st); li.append(row);
-    li.className = [done ? "done" : "", p.id === meId ? "you" : "", picking && selected === p.id ? "sel" : ""].join(" ");
+    li.className = [done ? "done" : "", mine ? "you" : ""].join(" ");
     ul.append(li);
   }
   const n = DATA.people.filter(p => drawn[p.id]).length;
@@ -334,31 +365,32 @@ function renderList() {
 
 async function refresh() {
   const res = await Promise.allSettled(DATA.people.map(p => store.get(p.id)));
-  res.forEach((r, i) => { if (r.status === "fulfilled") drawn[DATA.people[i].id] = r.value !== ""; });
+  res.forEach((r, i) => { const id = DATA.people[i].id; if (r.status === "fulfilled") drawn[id] = drawn[id] || r.value !== ""; });
   if (state !== "spin") renderList();
-  return res.every(r => r.status === "fulfilled");
 }
 
-function fail(msg) { const e = $("err"); e.textContent = msg; e.hidden = !msg; }
-
 /* ---- the draw ---- */
+// Real page: your link is your identity, you get one animated draw.
+$("goBtn").onclick = async () => {
+  const btn = $("goBtn"); btn.disabled = true; btn.textContent = "Checking\u2026";
+  let already = localFlag.get(me.id);
+  try {
+    if (await store.get(me.id) !== "") already = true;
+    else await store.set(me.id, "1|" + Date.now());
+  } catch (e) { /* the record is bookkeeping; the draw still works offline */ }
+  localFlag.set(me.id); drawn[me.id] = true;
+  if (already) reveal(false); else spin();
+};
+// Demo: pick any sample name.
 $("drawBtn").onclick = async () => {
   const p = DATA.people.find(x => x.id === selected); if (!p) return;
-  const btn = $("drawBtn"); btn.disabled = true; btn.textContent = "Checking\u2026"; fail("");
-  try {
-    if (await store.get(p.id) !== "") { drawn[p.id] = true; selected = null; renderList(); return fail(p.name + " has already been drawn on another device. If that wasn't you, tell the organiser."); }
-    const stamp = "1|" + Date.now() + "|" + Math.random().toString(36).slice(2, 10);
-    await store.set(p.id, stamp);
-    if (await store.get(p.id) !== stamp) { drawn[p.id] = true; selected = null; renderList(); return fail("Someone drew as " + p.name + " a moment before you. Tell the organiser if that wasn't you."); }
-    target = await targetFor(p);
-  } catch (e) { renderList(); return fail("Couldn't reach the draw server. Check your connection and try again."); }
-  drawn[p.id] = true; mine.set(p.id);
-  spin(p);
+  me = p; target = DATA.to[p.id]; await store.set(p.id, "1"); drawn[p.id] = true;
+  spin();
 };
 
-function spin(p) {
+function spin() {
   show("spin");
-  const others = DATA.people.map(x => x.name).filter(n => n !== p.name), items = [];
+  const others = DATA.people.map(x => x.name).filter(n => n !== me.name), items = [];
   for (let i = 0; i < 40; i++) {
     let n; do { n = others[Math.floor(Math.random() * others.length)]; } while (n === items[i - 1] || (i > 36 && n === target));
     items.push(n);
@@ -371,17 +403,21 @@ function spin(p) {
   reel.animate(
     [{transform: "translateY(0)"}, {transform: `translateY(${end + 34}px)`, offset: .9}, {transform: `translateY(${end - 6}px)`, offset: .96}, {transform: `translateY(${end}px)`}],
     {duration: dur, easing: "cubic-bezier(.1,.6,.1,1)", fill: "forwards"}
-  ).onfinish = () => setTimeout(() => reveal(p, true), reduce ? 200 : 800);
+  ).onfinish = () => setTimeout(() => reveal(true), reduce ? 200 : 800);
 }
 
-function reveal(p, fresh) {
-  $("revKicker").textContent = p.name + ", you're buying for";
+function reveal(fresh) {
+  $("revKicker").textContent = me.name + ", you're buying for";
   $("toName").textContent = target; $("toName").classList.remove("masked");
   $("hideBtn").textContent = "Hide name";
   $("demoAgain").hidden = !demo;
   show("reveal");
   scrollTo({top: 0, behavior: "smooth"});
-  if (fresh && !reduce) confetti();
+  if (fresh) {
+    if (!reduce) confetti();
+    const who = me;
+    setTimeout(() => { if (state === "reveal" && me === who && !$("dlg").open) askRedraw(); }, 2800);
+  }
 }
 
 $("hideBtn").onclick = e => {
@@ -389,27 +425,49 @@ $("hideBtn").onclick = e => {
   $("toName").textContent = masked ? "\u2022\u2022\u2022\u2022\u2022\u2022" : target;
   e.target.textContent = masked ? "Show name" : "Hide name";
 };
-$("demoAgain").onclick = () => { demoMine = null; selected = null; target = null; show("pick"); };
+$("demoAgain").onclick = () => { me = null; selected = null; target = null; show("pick"); };
 
-/* ---- redraw request ---- */
-const wait = ms => new Promise(r => setTimeout(r, ms));
-$("redrawBtn").onclick = async () => {
-  const dlg = $("dlg"); $("dlgWait").hidden = false; $("dlgNo").hidden = true; $("steps").textContent = "";
-  dlg.showModal();
-  $("dlgBar").animate([{width: "0"}, {width: "100%"}], {duration: 2100, easing: "ease-in-out", fill: "forwards"});
-  for (const s of ["Checking eligibility", "Returning name to the pool", "Reshuffling"]) {
-    const li = document.createElement("li"); li.textContent = s; $("steps").append(li); await wait(700);
-  }
+/* ---- redraw prompt ---- */
+const ytApi = document.createElement("script"); ytApi.src = "https://www.youtube.com/iframe_api"; document.head.append(ytApi);
+let player = null;
+function askRedraw() {
+  $("askName").textContent = target;
+  $("dlgAsk").hidden = false; $("dlgNo").hidden = true; $("soundHint").hidden = true;
+  $("dlg").showModal();
+}
+$("redrawBtn").onclick = askRedraw;
+$("askNo").onclick = () => $("dlg").close();
+$("askYes").onclick = () => {
   $("stuck").textContent = target;
-  const f = document.createElement("iframe");
-  f.className = "video"; f.title = "Redraw result"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
-  f.referrerPolicy = "strict-origin-when-cross-origin";
-  f.src = "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0";
-  $("videoSlot").replaceChildren(f);
-  $("dlgWait").hidden = true; $("dlgNo").hidden = false;
+  $("dlgAsk").hidden = true; $("dlgNo").hidden = false;
+  const slot = $("videoSlot"), holder = document.createElement("div");
+  slot.replaceChildren(holder);
+  const id = "dQw4w9WgXcQ";
+  if (window.YT && YT.Player) {
+    // Start inside the click so the browser lets it play with sound; fall back to muted if it refuses.
+    player = new YT.Player(holder, {
+      videoId: id, width: "100%", height: "100%",
+      playerVars: {autoplay: 1, playsinline: 1, rel: 0},
+      events: {onReady: ev => {
+        ev.target.playVideo();
+        setTimeout(() => {
+          try {
+            const s = ev.target.getPlayerState();
+            if (s !== 1 && s !== 3) { ev.target.mute(); ev.target.playVideo(); $("soundHint").hidden = false; }
+          } catch (e) {}
+        }, 1800);
+      }}
+    });
+    player.getIframe().className = "video";
+  } else {
+    const f = document.createElement("iframe");
+    f.className = "video"; f.title = "Redraw result"; f.allow = "autoplay; encrypted-media"; f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.src = "https://www.youtube.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0";
+    slot.replaceChildren(f);
+  }
 };
 $("dlgClose").onclick = () => $("dlg").close();
-$("dlg").addEventListener("close", () => $("videoSlot").replaceChildren());
+$("dlg").addEventListener("close", () => { try { player && player.destroy(); } catch (e) {} player = null; $("videoSlot").replaceChildren(); });
 
 /* ---- confetti ---- */
 function confetti() {
@@ -431,29 +489,6 @@ function confetti() {
   })();
 }
 
-/* ---- boot ---- */
-function tick() {
-  const left = unlockAt - Date.now();
-  if (left <= 0) return true;
-  const s = Math.floor(left / 1000), pad = n => String(n).padStart(2, "0");
-  $("cd").textContent = Math.floor(s / 86400);
-  $("ch").textContent = pad(Math.floor(s % 86400 / 3600));
-  $("cm").textContent = pad(Math.floor(s % 3600 / 60));
-  $("cs").textContent = pad(s % 60);
-  return false;
-}
-async function open() {
-  const meId = mine.get(), me = DATA.people.find(p => p.id === meId);
-  if (me) {
-    try { target = await targetFor(me); drawn[me.id] = true; reveal(me, false); } catch (e) { show("pick"); }
-  } else show("pick");
-  const ok = await refresh();
-  if (!ok && state === "pick") fail("Couldn't reach the draw server. Check your connection and reload.");
-  if (!demo) setInterval(refresh, 20000);
-}
-if (tick()) open();
-else { show("locked"); const t = setInterval(() => { if (tick()) { clearInterval(t); open(); } }, 250); }
-
 /* ---- snowfall ---- */
 (function () {
   if (reduce) return;
@@ -469,6 +504,33 @@ else { show("locked"); const t = setInterval(() => { if (tick()) { clearInterval
     }
     requestAnimationFrame(loop);
   })(0);
+})();
+
+/* ---- boot ---- */
+function tick() {
+  const left = unlockAt - Date.now();
+  if (left <= 0) return true;
+  const s = Math.floor(left / 1000), pad = n => String(n).padStart(2, "0");
+  $("cd").textContent = Math.floor(s / 86400);
+  $("ch").textContent = pad(Math.floor(s % 86400 / 3600));
+  $("cm").textContent = pad(Math.floor(s % 3600 / 60));
+  $("cs").textContent = pad(s % 60);
+  return false;
+}
+async function open() {
+  if (demo) { show("pick"); return; }
+  if (!me) { show("nolink"); refresh(); setInterval(refresh, 20000); return; }
+  let already = localFlag.get(me.id);
+  try { if (await store.get(me.id) !== "") already = true; } catch (e) {}
+  if (already) { drawn[me.id] = true; reveal(false); } else show("ready");
+  refresh(); setInterval(refresh, 20000);
+}
+(async function boot() {
+  await identify();
+  if (me) { $("hello").textContent = "Hi, " + me.name; $("readyKicker").textContent = me.name + ", you're up"; }
+  if (tick()) return open();
+  show(me || demo ? "locked" : "nolink");
+  const t = setInterval(() => { if (tick()) { clearInterval(t); open(); } }, 250);
 })();
 </script>
 </body>
